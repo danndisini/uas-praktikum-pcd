@@ -97,13 +97,17 @@ st.markdown("<p class='sub-header'>Dilation, Erosion, Opening, & Closing Operati
 if uploaded_file is not None:
     # --- PRE-PROCESSING ---
     image_pil = Image.open(uploaded_file)
-    img_array = np.array(image_pil.convert('RGB'))
+    img_array = np.array(image_pil.convert('RGB')) # Ini gambar berwarna asli
     
     # 1. Grayscale
     gray_image = cv2.cvtColor(img_array, cv2.COLOR_RGB2GRAY)
     
     # 2. Thresholding (Biner)
     _, binary_image = cv2.threshold(gray_image, thresh_val, 255, cv2.THRESH_BINARY)
+
+    # ---FITUR LIHAT GAMBAR ASLI ---
+    with st.expander(" Klik disini untuk melihat Gambar Asli (Berwarna)"):
+        st.image(image_pil, caption="Gambar Original Upload User", use_container_width=True)
 
     # --- LAYOUT VISUALISASI ---
     col1, col2 = st.columns(2, gap="medium")
@@ -112,6 +116,7 @@ if uploaded_file is not None:
     with col1:
         st.markdown("###  Input (Threshold)")
         with st.container(border=True):
+            # Kita tampilkan binary_image (Hitam Putih) karena ini yang akan diproses
             st.image(binary_image, use_container_width=True, channels="GRAY")
             st.caption(f"Threshold: {thresh_val} ")
 
@@ -120,36 +125,30 @@ if uploaded_file is not None:
         result_image = None
         desc = ""
         
+        # --- LOGIC UTAMA ---
         if method_option == 'Dilasi':
             result_image = dilasi.process(binary_image, iterasi=nilai_iterasi, k_size=morph_size)
-            # Penjelasan dikembalikan di sini:
             desc = f"Dilasi ({nilai_iterasi}x) - Mempertebal objek putih (menambah piksel)."
             
         elif method_option == 'Erosi':
             result_image = erosi.process(binary_image, iterasi=nilai_iterasi, k_size=morph_size)
-            # Penjelasan dikembalikan di sini:
             desc = f"Erosi ({nilai_iterasi}x) - Mengikis objek putih (menghilangkan noise kecil)."
             
         elif method_option == 'Opening':
             result_image = opening.process(binary_image, k_size=morph_size)
-            # Penjelasan dikembalikan di sini:
             desc = "Opening - Menghilangkan noise (bintik putih) di background."
             
         elif method_option == 'Closing':
             result_image = closing.process(binary_image, k_size=morph_size)
-            # Penjelasan dikembalikan di sini:
             desc = "Closing - Menutup lubang hitam kecil di dalam objek."
 
         # OUTPUT
         st.markdown(f"###  Hasil: {method_option}")
         with st.container(border=True):
             st.image(result_image, use_container_width=True, channels="GRAY")
-            
-            # Menampilkan info kernel + deskripsi lengkap
             st.success(f"Kernel: {morph_size}x{morph_size} | {desc}")
-
 else:
     st.markdown("<br><br>", unsafe_allow_html=True)
     col_center = st.columns([1, 2, 1])
     with col_center[1]:
-        st.info("⬅️ Silakan upload gambar pada menu di sebelah Kiri.")
+        st.info("Silakan upload gambar pada menu di sebelah Kiri.")
